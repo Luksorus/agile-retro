@@ -11,5 +11,8 @@
     "test": "node --test apps/server/test/*.test.mjs",
     "check": "npm run typecheck && npm test && npm run build"
   },
-  "devDependencies": { "concurrently": "^9.2.0", "typescript": "~5.9.3" }
+  "devDependencies": { "concurrently": "^9.2.0", "typescript": "~5.9.3" },
+  "overrides": {
+    "ws": "8.23.1"
+  }
 }
