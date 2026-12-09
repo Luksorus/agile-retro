@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
+import { fileURLToPath } from 'node:url';
 import { settings } from './config.js';
 import { Infrastructure } from './infrastructure.js';
 import { AuthService, digest } from './auth.js';
@@ -18,6 +19,7 @@ async function main() {
   app.use(helmet());
   app.useBodyParser('json', { limit: '32kb' });
   app.enableCors({ origin: settings.origin, credentials: true });
+  if (settings.production) app.useStaticAssets(fileURLToPath(new URL('../../../public/', import.meta.url)));
   app.useGlobalFilters(new ApiErrors());
   const auth = app.get(AuthService);
   app.use((req: import('express').Request, res: import('express').Response, next: import('express').NextFunction) => {

@@ -1,0 +1,13 @@
+.git
+node_modules
+**/node_modules
+**/dist
+.env
+.env.*
+backups
+test-results
+inputs
+docs
+*.docx
+*.pdf
+*.log
