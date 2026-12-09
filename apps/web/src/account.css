@@ -1,0 +1,37 @@
+.account-control{position:relative}
+.profile-trigger{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:transparent;color:inherit;padding:5px 0;text-align:left;font:inherit;cursor:pointer;border-radius:6px}
+.profile-trigger:hover{background:#f7f5fc}
+.profile-trigger>.avatar{flex-shrink:0}
+.profile-trigger>span:not(.avatar):not(.profile-chevron){min-width:0;flex:1}
+.profile-trigger strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-trigger small{font-size:9px;color:#8b94a5;margin-top:3px;max-width:135px}
+.profile-chevron{font-size:15px;color:#a396ba}
+.account-popover{position:absolute;bottom:calc(100% - 13px);left:-4px;width:250px;z-index:20;padding:8px;background:#fff;border:1px solid #e6e1ef;border-radius:13px;box-shadow:0 12px 40px #2c224326}
+.account-popover-caption{padding:9px 10px 10px;text-transform:uppercase;letter-spacing:1.2px;font-size:9px;color:#9e94b0}
+.account-popover>button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:8px;padding:12px 10px;background:transparent;color:#4e4669;text-align:left;font:inherit;font-size:12px;cursor:pointer}
+.account-popover>button:hover,.account-popover>button:focus-visible{background:#f2eef9}
+.account-popover>button>span:first-child{width:22px;text-align:center;font-size:19px;color:#967fc1}
+.account-popover small{display:block;font-size:10px;color:#a097b1;margin-top:4px}
+.profile-form .avatar-upload{margin-bottom:10px}
+.profile-form .avatar-preview{flex-shrink:0}
+.profile-form .avatar-upload>div{min-width:0}
+.profile-form input[readonly]{background:#f8f7fb;color:#9792a4}
+.profile-form label>small{font-size:10px;font-weight:400}
+.profile-form textarea{resize:vertical;min-height:110px}
+.field-counter{align-self:flex-end;font-size:10px;color:#9b94a9}
+.profile-settings-link{display:block;margin:18px auto 0;font-size:11px}
+.settings-section h3{margin:0 0 10px;font-size:15px}
+.settings-section>.subtle{font-size:12px;line-height:1.7}
+.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 26px}
+.theme-option{position:relative;padding:10px;display:flex;gap:10px;flex-direction:column;border:1px solid #e5dfef;border-radius:10px;cursor:pointer;font-size:12px}
+.theme-option.chosen{border-color:#9c85cd;box-shadow:0 0 0 1px #9c85cd;background:#f8f5fe}
+.theme-option>input{position:absolute;right:12px;bottom:13px;width:14px;height:14px;accent-color:#9279c3}
+.theme-preview{position:relative;height:90px;display:block;border:1px solid #e3e1ec;border-radius:6px;background:#f5f6fb;overflow:hidden}
+.theme-preview i{position:absolute;left:0;top:0;width:25%;height:100%;background:#fff;border-right:1px solid #e8e5ee}
+.theme-preview b{position:absolute;top:15px;left:35%;width:44%;height:9px;background:#a28bcd;border-radius:3px}
+.theme-preview em{position:absolute;top:34px;left:35%;width:53%;height:37px;background:#fff;border:1px solid #e9e5ee;border-radius:4px}
+.theme-preview-dark{background:#171923;border-color:#393347}
+.theme-preview-dark i,.theme-preview-dark em{background:#252633;border-color:#393347}
+.mobile-account-button{display:none}
+button:focus-visible,.theme-option:has(input:focus-visible){outline:2px solid #9279c3;outline-offset:3px}
+@media(max-width:760px){.mobile-account-button{position:fixed;bottom:18px;right:18px;z-index:30;display:grid;place-items:center;width:49px;height:49px;border:1px solid #c9b9e2;border-radius:50%;background:#fff;box-shadow:0 4px 20px #28213d26;cursor:pointer}.mobile-account-button .avatar{width:36px;height:36px}.content,.room-content{padding-bottom:85px}.profile-form .avatar-upload{gap:12px}.theme-options{gap:12px}}

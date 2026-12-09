@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS room_commands (
 INSERT INTO schema_migrations(version) VALUES(1) ON CONFLICT DO NOTHING;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar text;
 INSERT INTO schema_migrations(version) VALUES(2) ON CONFLICT DO NOTHING;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS bio text NOT NULL DEFAULT '';
+INSERT INTO schema_migrations(version) VALUES(3) ON CONFLICT DO NOTHING;
 `;
 
 @Injectable()

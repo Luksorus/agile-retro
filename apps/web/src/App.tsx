@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api, setCsrf, navigate, sendCommand } from './api';
 import { AuthScreen } from './AuthScreen';
 import { Brand } from './Brand';
+import { AccountMenu } from './AccountMenu';
 import { TeamPicker } from './TeamPicker';
 import { Dashboard } from './Dashboard';
 import { RoomScreen } from './RoomScreen';
@@ -77,7 +78,7 @@ export function App() {
       <div className="workspace-select"><label htmlFor="team-select">ВАША КОМАНДА</label><select id="team-select" value={teamId ?? ''} onChange={event => event.target.value ? selectTeam(event.target.value) : navigate({})}><option value="">Выберите команду</option>{teams.map(team => <option value={team.id} key={team.id}>{team.name}</option>)}</select><button className="text-button" onClick={() => setDialog('team')}>+ Новая команда</button></div>
       <nav aria-label="Основное меню">{[['retros', '▦', 'Ретроспективы'], ['actions', '✓', 'Решения команды'], ['analytics', '↗', 'Аналитика']].map(([key, icon, title]) => <button className={'nav-item ' + (tab === key && !roomId && teamId ? 'active' : '')} disabled={!teamId} key={key} onClick={() => navigate({ team: teamId!, tab: key })}>{icon}<span>{title}</span></button>)}</nav>
       <div className="sidebar-bottom"><span className="mini-label">ОДНА КОМАНДА. ОБЩИЙ ШАГ.</span><p>Карточки анонимны для коллег. За решениями стоят ответственные.</p></div>
-      <div className="profile"><Avatar name={session.user.name} avatar={session.user.avatar} /><div><strong>{session.user.name}</strong><small>{session.user.email}</small></div><button className="icon-button" aria-label="Выйти из аккаунта" title="Выйти" onClick={() => void logout()}>↪</button></div>
+      <AccountMenu user={session.user} updated={user => { setSession(current => current ? { ...current, user } : current); setRevision(value => value + 1); }} logout={() => void logout()} busy={busy} />
     </aside>
     <main>
       <header className="topbar"><span>{selectedTeam?.name ?? 'Личное пространство'} / <strong>{!teamId ? 'Выбор команды' : roomId ? 'Встреча' : tab === 'actions' ? 'Решения' : tab === 'analytics' ? 'Аналитика' : 'Ретроспективы'}</strong></span><div className="mobile-controls"><button className="text-button" onClick={() => navigate({})}>Команды</button><button className="text-button" onClick={() => void logout()}>Выйти</button></div><span className={'role-badge ' + (selectedTeam?.role === 'facilitator' ? 'facilitator-badge' : '')} aria-label={`Ваша роль: ${role}`}>{role}</span></header>
@@ -87,7 +88,6 @@ export function App() {
           : !teamId ? <TeamPicker teams={teams} loading={teamsLoading} select={selectTeam} create={() => setDialog('team')} />
           : data ? <Dashboard key={`${teamId}:${tab}:${route.get('filter') ?? ''}`} data={data} tab={tab} initialActionFilter={route.get('filter') ?? 'all'} busy={busy} members={() => setDialog('members')} create={id => { setTemplate(id ?? 'start-stop-continue'); setDialog('room'); }} open={id => navigate({ team: teamId, room: id })} invite={() => void invitation()} change={action => void changeAction(action)} />
           : !error && <p role="status" className="subtle">Загружаем команду…</p>}
-        <footer className="page-footer"><span>Обратная связь → обсуждение → действия</span><span>Aera / 2026</span></footer>
       </div>}
     </main>
     {dialog && <Dialog title={dialog === 'team' ? 'Новая команда' : dialog === 'room' ? 'Новая ретроспектива' : dialog === 'members' ? 'Участники команды' : 'Приглашение в команду'} close={close}><ErrorBox error={error} />

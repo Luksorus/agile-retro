@@ -1,4 +1,4 @@
-export type User = { id: string; name: string; email: string; avatar?: string | null };
+export type User = { id: string; name: string; email: string; avatar?: string | null; bio?: string };
 export type Session = { user: User; csrf: string };
 export type Team = { id: string; name: string; ownerId: string; role: 'facilitator' | 'participant' };
 export type Member = { id: string; name: string; avatar?: string | null; role?: 'facilitator' | 'participant' };

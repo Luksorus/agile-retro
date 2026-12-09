@@ -3,5 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
 import './aera.css';
+import './account.css';
+import './themes.css';
+import { applyTheme, savedTheme } from './theme';
 
+applyTheme(savedTheme());
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

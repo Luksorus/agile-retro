@@ -42,6 +42,7 @@ export function RoomScreen({ roomId, user, back }: { roomId: string; user: User;
     const clock = setInterval(() => setNow(Date.now()), 1000);
     return () => { active = false; abort.abort(); clearInterval(polling); clearInterval(heartbeat); clearInterval(clock); socket.disconnect(); };
   }, [roomId]);
+  useEffect(() => { refresh.current(); }, [user.name, user.avatar]);
   async function perform(command: unknown) {
     setBusy(true); setError('');
     try { await sendCommand(roomId, command); refresh.current(); return true; }

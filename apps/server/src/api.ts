@@ -6,7 +6,7 @@ import { RetroService } from './retro.js';
 import { RealtimeService } from './realtime.js';
 import { Infrastructure } from './infrastructure.js';
 import { DomainError, TEMPLATES } from './domain/room.js';
-import { uid, registration, credentials, teamInput, roomInput, tokenInput, commandInput } from './validation.js';
+import { uid, registration, credentials, profileInput, teamInput, roomInput, tokenInput, commandInput } from './validation.js';
 
 @Catch()
 export class ApiErrors implements ExceptionFilter {
@@ -34,6 +34,10 @@ export class ApiController {
   @Post('auth/register') register(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) { return this.auth.register(registration.parse(body), req, res); }
   @Post('auth/login') login(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) { return this.auth.login(credentials.parse(body), req, res); }
   @Get('auth/me') me(@Req() req: Request) { return this.auth.me(req); }
+  @Post('auth/profile') async profile(@Body() body: unknown, @Req() req: Request) {
+    const user = await this.auth.identity(req, true);
+    return this.auth.updateProfile(user.id, profileInput.parse(body));
+  }
   @Post('auth/logout') logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) { return this.auth.logout(req, res); }
   @Get('teams') async teams(@Req() req: Request) { return this.retro.teams((await this.auth.identity(req)).id); }
   @Post('teams') async createTeam(@Body() body: unknown, @Req() req: Request) { return this.retro.createTeam(await this.auth.identity(req, true), teamInput.parse(body).name); }

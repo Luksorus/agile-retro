@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 import { Infrastructure } from './infrastructure.js';
 import { settings } from './config.js';
 
-export type User = { id: string; name: string; email: string; avatar?: string | null };
+export type User = { id: string; name: string; email: string; avatar?: string | null; bio?: string };
 type Session = { userId: string; csrf: string };
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 export function sessionToken(cookie: string | undefined) {
@@ -47,7 +47,7 @@ export class AuthService {
   async identity(req: Request, write = false): Promise<User> {
     const session = await this.session(req.headers.cookie);
     if (write && req.headers['x-csrf-token'] !== session.csrf) throw new ForbiddenException('Обновите страницу и повторите действие');
-    const result = await this.infra.db.query<User>('SELECT id,name,email,avatar FROM users WHERE id=$1', [session.userId]);
+    const result = await this.infra.db.query<User>('SELECT id,name,email,avatar,bio FROM users WHERE id=$1', [session.userId]);
     if (!result.rows[0]) throw new UnauthorizedException('Аккаунт не найден');
     return result.rows[0];
   }
@@ -63,7 +63,7 @@ export class AuthService {
     await this.limit(`register:${digest(req.ip ?? 'unknown')}`, 10, 600);
     const hash = await hashPassword(body.password);
     try {
-      const { rows } = await this.infra.db.query<User>('INSERT INTO users(id,email,name,password_hash,avatar) VALUES($1,$2,$3,$4,$5) RETURNING id,email,name,avatar',
+      const { rows } = await this.infra.db.query<User>('INSERT INTO users(id,email,name,password_hash,avatar) VALUES($1,$2,$3,$4,$5) RETURNING id,email,name,avatar,bio',
         [randomUUID(), body.email.toLowerCase(), body.name, hash, body.avatar ?? null]);
       return this.issue(rows[0]!, res);
     } catch (error) {
@@ -74,10 +74,15 @@ export class AuthService {
   async login(body: { email: string; password: string }, req: Request, res: Response) {
     await this.limit(`login-ip:${digest(req.ip ?? 'unknown')}`, 30, 600);
     await this.limit(`login-email:${digest(body.email.toLowerCase())}`, 10, 600);
-    const { rows } = await this.infra.db.query<User & { password_hash: string }>('SELECT id,email,name,password_hash,avatar FROM users WHERE email=$1', [body.email.toLowerCase()]);
+    const { rows } = await this.infra.db.query<User & { password_hash: string }>('SELECT id,email,name,password_hash,avatar,bio FROM users WHERE email=$1', [body.email.toLowerCase()]);
     const found = rows[0];
     if (!await checkPassword(body.password, found?.password_hash)) throw new UnauthorizedException('Неверный email или пароль');
-    return this.issue({ id: found.id, name: found.name, email: found.email, avatar: found.avatar }, res);
+    return this.issue({ id: found.id, name: found.name, email: found.email, avatar: found.avatar, bio: found.bio }, res);
+  }
+  async updateProfile(userId: string, input: { name: string; bio: string; avatar: string | null }) {
+    const { rows } = await this.infra.db.query<User>('UPDATE users SET name=$1,bio=$2,avatar=$3 WHERE id=$4 RETURNING id,name,email,avatar,bio', [input.name, input.bio, input.avatar, userId]);
+    if (!rows[0]) throw new UnauthorizedException('Аккаунт не найден');
+    return { user: rows[0] };
   }
   async me(req: Request) {
     const [user, session] = await Promise.all([this.identity(req), this.session(req.headers.cookie)]);

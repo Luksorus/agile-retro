@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { validAvatar } from './domain/avatar.js';
 const text = (max: number) => z.string().trim().min(1).max(max);
 export const uid = z.string().uuid();
+export const profileInput = z.object({ name: text(80), bio: z.string().trim().max(500), avatar: z.custom<string>(validAvatar, 'Некорректный аватар').nullable() }).strict();
 export const credentials = z.object({ email: z.string().trim().email().max(254), password: z.string().min(12).max(128) }).strict();
 export const registration = credentials.extend({
   name: text(80), passwordConfirmation: z.string().min(12).max(128),
