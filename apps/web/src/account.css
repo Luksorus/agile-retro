@@ -2,10 +2,9 @@
 .profile-trigger{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:transparent;color:inherit;padding:5px 0;text-align:left;font:inherit;cursor:pointer;border-radius:6px}
 .profile-trigger:hover{background:#f7f5fc}
 .profile-trigger>.avatar{flex-shrink:0}
-.profile-trigger>span:not(.avatar):not(.profile-chevron){min-width:0;flex:1}
+.profile-trigger>span:not(.avatar){min-width:0;flex:1}
 .profile-trigger strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .profile-trigger small{font-size:9px;color:#8b94a5;margin-top:3px;max-width:135px}
-.profile-chevron{font-size:15px;color:#a396ba}
 .account-popover{position:absolute;bottom:calc(100% - 13px);left:-4px;width:250px;z-index:20;padding:8px;background:#fff;border:1px solid #e6e1ef;border-radius:13px;box-shadow:0 12px 40px #2c224326}
 .account-popover-caption{padding:9px 10px 10px;text-transform:uppercase;letter-spacing:1.2px;font-size:9px;color:#9e94b0}
 .account-popover>button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:8px;padding:12px 10px;background:transparent;color:#4e4669;text-align:left;font:inherit;font-size:12px;cursor:pointer}
