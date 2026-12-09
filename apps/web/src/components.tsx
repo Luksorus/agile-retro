@@ -1,7 +1,15 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ActionItem, Member } from './types';
 
 export const message = (error: unknown) => error instanceof Error ? error.message : 'Не удалось выполнить действие';
+export function Avatar({ name, avatar, className = '', title }: { name: string; avatar?: string | null; className?: string; title?: string }) {
+  return <span className={'avatar ' + className} title={title ?? name}>{avatar ? <img src={avatar} alt="" /> : name.slice(0, 1)}</span>;
+}
+export function PasswordField({ name = 'password', label = 'Пароль', autoComplete = 'current-password', disabled = false }: { name?: string; label?: string; autoComplete?: string; disabled?: boolean }) {
+  const [visible, setVisible] = useState(false);
+  const id = 'auth-' + name;
+  return <div className="password-field"><label htmlFor={id}>{label}</label><div className="password-control"><input id={id} name={name} type={visible ? 'text' : 'password'} required minLength={12} maxLength={128} autoComplete={autoComplete} disabled={disabled} placeholder={name === 'passwordConfirmation' ? 'Повторите пароль' : 'Не менее 12 символов'} /><button type="button" className="password-toggle" aria-label={`${visible ? 'Скрыть' : 'Показать'} ${name === 'passwordConfirmation' ? 'повторный пароль' : 'пароль'}`} aria-pressed={visible} disabled={disabled} onClick={() => setVisible(value => !value)}><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" strokeWidth="1.7" /><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.7" />{visible && <path d="m4 3 16 18" stroke="currentColor" strokeWidth="1.7" />}</svg></button></div></div>;
+}
 export function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const dialog = ref.current!; dialog.showModal(); return () => { if (dialog.open) dialog.close(); }; }, []);

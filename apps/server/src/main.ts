@@ -17,7 +17,7 @@ class AppModule {}
 async function main() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.use(helmet());
-  app.useBodyParser('json', { limit: '32kb' });
+  app.useBodyParser('json', { limit: '256kb' });
   app.enableCors({ origin: settings.origin, credentials: true });
   if (settings.production) app.useStaticAssets(fileURLToPath(new URL('../../../public/', import.meta.url)));
   app.useGlobalFilters(new ApiErrors());

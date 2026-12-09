@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS room_commands (
  created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(room_id,actor_id,command_id)
 );
 INSERT INTO schema_migrations(version) VALUES(1) ON CONFLICT DO NOTHING;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar text;
+INSERT INTO schema_migrations(version) VALUES(2) ON CONFLICT DO NOTHING;
 `;
 
 @Injectable()

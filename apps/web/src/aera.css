@@ -1,0 +1,51 @@
+.aera-brand{font-size:30px;font-weight:700;letter-spacing:-1.3px;gap:10px;color:#30394e}
+.aera-symbol{width:39px;height:39px;flex-shrink:0;color:#7966ce}
+.aera-dot{color:#9e8dd8}
+.avatar{overflow:hidden}
+.avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.password-field{display:flex;flex-direction:column;gap:7px}
+.password-control{position:relative}
+.password-control input{padding-right:49px}
+.password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:35px;height:34px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#9b90b1;cursor:pointer}
+.password-toggle:hover{background:#f1eef8;color:#7966ce}
+.password-toggle:focus-visible{outline:2px solid #7966ce;outline-offset:1px}
+.auth-panel{padding-top:32px;padding-bottom:32px}
+.avatar-upload{display:flex;align-items:center;gap:16px;padding:4px 0 8px}
+.avatar-upload .avatar-preview{width:66px;height:66px;font-size:25px;border:3px solid #fff;box-shadow:0 0 0 1px #e6dfef}
+.avatar-upload>div{min-width:0;flex:1}
+.avatar-file-label{display:block;font-size:12px;margin-bottom:7px;color:#667085}
+.avatar-file-label span{font-size:10px;color:#a6a0b4;margin-left:6px}
+.avatar-upload input[type=file]{padding:0;border:0;background:transparent;font-size:10px;width:100%;color:#9c95ad}
+.avatar-upload input[type=file]::file-selector-button{border:1px solid #e1dbea;border-radius:6px;background:#fff;color:#8c78b4;padding:7px 10px;font:inherit;margin-right:8px;cursor:pointer}
+.avatar-upload small{display:block;font-size:9px;color:#a7a1b3;margin-top:6px}
+.avatar-upload .text-button{font-size:10px;margin-top:4px}
+.role-badge{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid #e5e2ed;background:#f7f5fb;border-radius:6px;color:#9386ab;font-size:10px;white-space:nowrap;letter-spacing:.1px}
+.facilitator-badge{color:#8570b8;border-color:#e1d8f0;background:#f3eefb}
+.topbar .role-badge{margin-left:15px}
+.team-picker{padding:42px 0 40px;min-height:calc(100vh - 270px)}
+.team-picker h1{font-size:37px;letter-spacing:-1.2px;margin:17px 0}
+.team-picker .lead{font-size:13px}
+.team-picker-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:36px;max-width:950px}
+.team-choice{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;border:1px solid #e3e5ee;border-radius:14px;background:#fff;padding:24px;min-height:180px;color:#5e657c;font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.team-choice:hover{border-color:#c3b4e1;box-shadow:0 5px 20px #6b54950b}
+.team-choice-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#eeE8f8;color:#9c84c2;font-size:18px;font-weight:600;margin-bottom:4px}
+.team-choice strong{font-size:15px;font-weight:600;overflow-wrap:anywhere;max-width:100%}
+.team-choice>span:not(.team-choice-icon):not(.team-choice-arrow){font-size:10px;color:#a29aad}
+.team-choice-arrow{position:absolute;right:22px;top:26px;font-size:20px;color:#b1a3c6}
+.create-team-choice{border-style:dashed;background:#faf9fd}
+.create-team-choice .team-choice-icon{background:#f2eff9;font-size:24px;font-weight:400}
+.team-picker-hint{margin-top:24px;color:#9e98ad;font-size:11px;max-width:500px;line-height:1.8}
+.metrics .metric-link{background:#fff;border:1px solid #e6e9f1;border-radius:12px;padding:20px;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.metrics .metric-link:hover{border-color:#cbbce5;box-shadow:0 3px 14px #6955970a}
+.metrics .metric-link>span{display:block;color:#8b94a6;font-size:11px}
+.metrics .metric-link>span i{float:right;font-style:normal;color:#b3a5cc;font-size:15px;line-height:1}
+.metrics .metric-link small{max-width:100%}
+.member-list{display:grid;gap:5px;max-height:55vh;overflow-y:auto}
+.member-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid #f0edf5}
+.member-row:last-child{border-bottom:0}
+.member-row .avatar{width:39px;height:39px}
+.member-row>strong{flex:1;min-width:0;font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.member-row>strong small{display:block;font-size:9px;color:#aaa2b5;font-weight:400;margin-top:2px}
+#team-meetings{scroll-margin-top:24px}
+@media(max-width:1100px){.metrics .metric-link{padding:16px}.team-picker h1{font-size:32px}.team-picker{padding-top:25px}}
+@media(max-width:760px){.aera-brand{font-size:27px}.aera-symbol{width:35px;height:35px}.auth-panel{padding:27px 25px}.auth-story .aera-brand{margin-bottom:26px}.team-picker{padding-top:12px;min-height:calc(100vh - 290px)}.team-picker h1{font-size:30px;line-height:1.22}.team-picker-grid{grid-template-columns:1fr;margin-top:28px;gap:13px}.team-choice{min-height:145px;padding:20px}.metrics .metric-link{padding:14px 10px}.metrics .metric-link>span{font-size:9px}.topbar{flex-wrap:wrap;height:auto;min-height:64px;gap:8px;padding-top:13px;padding-bottom:13px}.topbar>.role-badge{font-size:9px;padding:4px 7px;margin-left:0}.topbar>.mobile-controls{margin-left:auto}.member-row{gap:9px}.member-row .role-badge{font-size:9px;padding:4px 7px}.member-row>strong{font-size:12px}.segmented.small button{padding:5px 9px}}

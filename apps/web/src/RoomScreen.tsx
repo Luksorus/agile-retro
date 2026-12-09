@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { io } from 'socket.io-client';
 import { api, sendCommand } from './api';
-import { ActionList, Dialog, ErrorBox, message } from './components';
+import { ActionList, Avatar, Dialog, ErrorBox, message } from './components';
 import { stageNames, stages, type Room, type User, type Card } from './types';
 
 export function RoomScreen({ roomId, user, back }: { roomId: string; user: User; back: (teamId: string) => void }) {
@@ -65,7 +65,7 @@ export function RoomScreen({ roomId, user, back }: { roomId: string; user: User;
   const nextStage = stages[stages.indexOf(room.stage) + 1];
   return <div className="room-content">
     <button className="text-button back-link" onClick={() => back(room.teamId)}>← Все ретроспективы</button>
-    <div className="room-heading"><div><span className="eyebrow">{room.templateId === 'mad-sad-glad' ? 'MAD · SAD · GLAD' : 'START · STOP · CONTINUE'}</span><h1>{room.title}</h1><p className="lead">{room.members.length} участников · <span className="live-dot" /> {connection}</p></div><div className="participant-avatars" aria-label="Участники встречи">{room.members.slice(0, 7).map(member => <span className={'avatar ' + (room.online.includes(member.id) ? 'online' : '')} title={member.name + (room.online.includes(member.id) ? ' · недавно в сети' : '')} key={member.id}>{member.name.slice(0, 1)}</span>)}{room.members.length > 7 && <span className="avatar">+{room.members.length - 7}</span>}</div></div>
+    <div className="room-heading"><div><span className="eyebrow">{room.templateId === 'mad-sad-glad' ? 'MAD · SAD · GLAD' : 'START · STOP · CONTINUE'}</span><h1>{room.title}</h1><p className="lead">Участников: {room.members.length} · <span className="live-dot" /> {connection}</p></div><div className="participant-avatars" aria-label="Участники встречи">{room.members.slice(0, 7).map(member => <Avatar name={member.name} avatar={member.avatar} className={room.online.includes(member.id) ? 'online' : ''} title={member.name + (room.online.includes(member.id) ? ' · недавно в сети' : '')} key={member.id} />)}{room.members.length > 7 && <span className="avatar">+{room.members.length - 7}</span>}</div></div>
     <div className="stage-track" aria-label="Этапы ретроспективы">{stages.map((stage, index) => <div key={stage} className={room.stage === stage ? 'current' : stages.indexOf(room.stage) > index ? 'passed' : ''}><span>{stages.indexOf(room.stage) > index ? '✓' : index + 1}</span>{stageNames[stage]}</div>)}</div>
     <ErrorBox error={error} />
     <div className="meeting-toolbar"><div className="stage-instruction"><strong>{stageNames[room.stage]}</strong><p>{({ collection: 'Пока видны только ваши карточки. Авторство не показывается команде.', grouping: 'Все карточки раскрыты. Ведущий может объединить связанные идеи в группы.', voting: `Выберите важные карточки. Осталось голосов: ${room.votesRemaining} из ${room.voteLimit}. Итоги пока скрыты.`, discussion: 'Обсудите темы с наибольшим числом голосов и зафиксируйте следующий шаг.', decisions: 'Проверьте решения, ответственных и сроки. Эти задачи останутся с командой.', closed: 'Встреча завершена. Ответственные и ведущий могут обновлять статусы решений.' } as Record<string, string>)[room.stage]}</p></div><div className="button-row">

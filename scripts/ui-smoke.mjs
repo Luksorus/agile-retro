@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { config } from 'dotenv';
 import { mkdir } from 'node:fs/promises';
+import { pngAvatar } from './fixtures/avatar.mjs';
 
 config({ path: new URL('../.env', import.meta.url), quiet: true });
 const require = createRequire(import.meta.url);
@@ -28,7 +29,17 @@ async function account(page, name) {
   await page.getByRole('button', { name: 'Регистрация', exact: true }).click();
   await page.getByLabel('Имя', { exact: true }).fill(name);
   await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Пароль', { exact: true }).fill('UI-test-' + randomUUID());
+  const password = 'UI-test-' + randomUUID();
+  await page.getByLabel('Пароль', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Показать пароль', exact: true }).click();
+  assert.equal(await page.getByLabel('Пароль', { exact: true }).getAttribute('type'), 'text');
+  await page.getByRole('button', { name: 'Скрыть пароль', exact: true }).click();
+  await page.getByLabel('Повторите пароль', { exact: true }).fill(password + '-mismatch');
+  await page.getByRole('button', { name: 'Создать аккаунт', exact: true }).click();
+  await page.getByRole('alert').getByText('Пароли не совпадают', { exact: true }).waitFor();
+  await page.getByLabel('Повторите пароль', { exact: true }).fill(password);
+  await page.locator('#avatar-file').setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: Buffer.from(pngAvatar().split(',')[1], 'base64') });
+  await page.getByRole('button', { name: 'Убрать аватар', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Создать аккаунт', exact: true }).click();
 }
 try {
@@ -44,10 +55,15 @@ try {
   await host.goto('http://localhost:5183'); await host.getByRole('heading', { name: 'С возвращением' }).waitFor();
   await host.screenshot({ path: 'test-results/ui/01-auth.png', fullPage: true });
   await account(host, 'Проверка Ведущий');
-  await host.getByRole('button', { name: '+ Создать команду', exact: true }).click();
+  await host.getByRole('heading', { name: 'С какой командой работаем?', exact: true }).waitFor();
+  await host.locator('.team-picker').getByRole('button', { name: /Создать команду/ }).click();
   await host.getByLabel('Название команды', { exact: true }).fill('Проверка интерфейса');
   await host.getByRole('dialog').getByRole('button', { name: 'Создать команду', exact: true }).click();
   await host.getByRole('heading', { name: 'Есть что обсудить.' }).waitFor();
+  await host.getByLabel('Ваша роль: Ведущий', { exact: true }).waitFor();
+  await host.getByRole('button', { name: 'Посмотреть участников команды: 1', exact: true }).click();
+  await host.getByRole('dialog').locator('.member-row .avatar img').waitFor();
+  await host.getByRole('button', { name: 'Закрыть окно' }).click();
   await host.getByRole('button', { name: 'Пригласить команду', exact: true }).click();
   const invitation = await host.getByLabel('Ссылка-приглашение').inputValue();
   await host.getByRole('button', { name: 'Закрыть окно' }).click();

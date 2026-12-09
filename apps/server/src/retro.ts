@@ -47,8 +47,8 @@ export class RetroService {
       return { teamId };
     });
   }
-  async members(teamId: string, client: PoolClient | Infrastructure['db'] = this.infra.db): Promise<Member[]> {
-    return (await client.query<Member>('SELECT u.id,u.name FROM users u JOIN team_members m ON m.user_id=u.id WHERE m.team_id=$1 ORDER BY u.created_at', [teamId])).rows;
+  async members(teamId: string, client: PoolClient | Infrastructure['db'] = this.infra.db) {
+    return (await client.query<Member & { avatar: string | null; role: 'facilitator' | 'participant' }>('SELECT u.id,u.name,u.avatar,m.role FROM users u JOIN team_members m ON m.user_id=u.id WHERE m.team_id=$1 ORDER BY u.created_at', [teamId])).rows;
   }
   async dashboard(teamId: string, userId: string) {
     const team = await this.membership(teamId, userId);
@@ -89,14 +89,15 @@ export class RetroService {
     if (!rows[0]) throw new NotFoundException('Встреча не найдена');
     await this.membership(rows[0].team_id, userId);
     const room = rows[0].state;
-    room.members = await this.members(room.teamId);
+    const members = await this.members(room.teamId);
+    room.members = members.map(({ id, name }) => ({ id, name }));
     const view = roomView(room, userId);
     const online = await this.infra.redis.zRangeByScore(`presence:${roomId}`, Date.now() - 90000, '+inf');
     const previous = await this.infra.db.query<{ id: string; state: Room }>('SELECT id,state FROM rooms WHERE team_id=$1 AND id<>$2 ORDER BY created_at DESC LIMIT 200', [room.teamId, room.id]);
     const previousActions = previous.rows.flatMap(({ id, state }) => state.actions.filter(action => action.status === 'todo').map(action => ({
       ...action, roomId: id, roomTitle: state.title, canEdit: state.facilitatorId === userId || action.assigneeId === userId,
     })));
-    return { ...view, online, previousActions };
+    return { ...view, members, online, previousActions };
   }
   async command(roomId: string, userId: string, commandId: string, command: Command) {
     return this.infra.transaction(async client => {
@@ -104,7 +105,7 @@ export class RetroService {
       if (!rows[0]) throw new NotFoundException('Встреча не найдена');
       const room = rows[0].state;
       await this.membership(room.teamId, userId, client);
-      room.members = await this.members(room.teamId, client);
+      room.members = (await this.members(room.teamId, client)).map(({ id, name }) => ({ id, name }));
       const hash = digest(JSON.stringify(command));
       const receipt = await client.query<{ payload_hash: string }>('SELECT payload_hash FROM room_commands WHERE room_id=$1 AND actor_id=$2 AND command_id=$3', [roomId, userId, commandId]);
       if (receipt.rows[0]) {

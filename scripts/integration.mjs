@@ -8,6 +8,7 @@ import { config } from 'dotenv';
 import { performance } from 'node:perf_hooks';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
+import { pngAvatar } from './fixtures/avatar.mjs';
 
 config({ path: new URL('../.env', import.meta.url), quiet: true });
 const port = 3101;
@@ -26,9 +27,10 @@ async function request(path, actor, body, expected = 200, extra = {}) {
   assert.equal(response.status, expected, `${path}: ${JSON.stringify(value)}`);
   return { value, cookie: response.headers.get('set-cookie')?.split(';')[0] };
 }
-async function register(name) {
+async function register(name, avatar = null) {
   const email = `test-${randomUUID()}@example.test`;
-  const { value, cookie } = await request('/auth/register', null, { email, name, password: 'Test-only-' + randomUUID() }, 201);
+  const password = 'Test-only-' + randomUUID();
+  const { value, cookie } = await request('/auth/register', null, { email, name, password, passwordConfirmation: password, avatar }, 201);
   const actor = { ...value.user, csrf: value.csrf, cookie }; users.push(actor); return actor;
 }
 async function command(room, actor, payload, expected = 201, id = randomUUID()) {
@@ -68,11 +70,24 @@ try {
   record('browser same-origin polling without Origin; foreign or unproven origin rejected');
   await request('/teams', null, undefined, 401);
   await request('/auth/register', null, { email: 'x@example.test', name: 'X', password: 'Test-only-1234567' }, 403, { Origin: 'https://other.invalid' });
-  const host = await register('Ведущий проверки'); const alice = await register('Анна проверки'); const bob = await register('Борис проверки'); const outsider = await register('Вне команды');
+  const invalidRegistration = { email: `test-${randomUUID()}@example.test`, name: 'Validation', password: 'Test-only-1234567', passwordConfirmation: 'Different-1234567' };
+  await request('/auth/register', null, invalidRegistration, 400);
+  await request('/auth/register', null, { ...invalidRegistration, passwordConfirmation: invalidRegistration.password, avatar: 'data:image/svg+xml;base64,PHN2Zy8+' }, 400);
+  const avatar = pngAvatar();
+  const host = await register('Ведущий проверки', avatar); const alice = await register('Анна проверки'); const bob = await register('Борис проверки'); const outsider = await register('Вне команды');
+  assert.equal(host.avatar, avatar);
+  assert.equal((await request('/auth/me', host)).value.user.avatar, avatar);
+  assert.equal(alice.avatar, null);
+  record('password confirmation and avatar validation; avatar persists in session identity');
   const team = (await request('/teams', host, { name: '__integration__' }, 201)).value; teams.push(team.id);
   await request('/teams', host, { name: 'Denied CSRF' }, 403, { 'X-CSRF-Token': 'bad' });
   const invite = (await request(`/teams/${team.id}/invite`, host, {}, 201)).value.token;
   for (const actor of [alice, bob]) await request('/teams/join', actor, { token: invite }, 201);
+  const dashboardMembers = (await request(`/teams/${team.id}`, alice)).value.members;
+  assert.equal(dashboardMembers.find(member => member.id === host.id).avatar, avatar);
+  assert.equal(dashboardMembers.find(member => member.id === host.id).role, 'facilitator');
+  assert.equal(dashboardMembers.find(member => member.id === alice.id).role, 'participant');
+  assert(dashboardMembers.every(member => !('email' in member)));
   await request(`/teams/${team.id}`, outsider, undefined, 403);
   await request(`/teams/${team.id}/rooms`, alice, { title: 'Denied', templateId: 'mad-sad-glad' }, 403);
   record('accounts, invitation, membership, origin and CSRF');
@@ -84,6 +99,9 @@ try {
   const event = await change;
   assert.deepEqual(Object.keys(event).sort(), ['roomId', 'version']);
   let view = await snapshot(roomId, alice); assert.equal(view.cards.length, 1);
+  assert.equal(view.members.find(member => member.id === host.id).avatar, avatar);
+  const storedMembers = (await db.query('SELECT state FROM rooms WHERE id=$1', [roomId])).rows[0].state.members;
+  assert(storedMembers.every(member => !('avatar' in member)));
   assert.equal((await snapshot(roomId, host)).cards.length, 0); assert.equal((await snapshot(roomId, bob)).cards.length, 0);
   await command(roomId, bob, { type: 'edit-card', cardId: view.cards[0].id, text: 'Запрещено' }, 403);
   await command(roomId, alice, { type: 'next-stage' }, 403);

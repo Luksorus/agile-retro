@@ -1,7 +1,7 @@
-export type User = { id: string; name: string; email: string };
+export type User = { id: string; name: string; email: string; avatar?: string | null };
 export type Session = { user: User; csrf: string };
 export type Team = { id: string; name: string; ownerId: string; role: 'facilitator' | 'participant' };
-export type Member = { id: string; name: string };
+export type Member = { id: string; name: string; avatar?: string | null; role?: 'facilitator' | 'participant' };
 export type Stage = 'collection' | 'grouping' | 'voting' | 'discussion' | 'decisions' | 'closed';
 export const stageNames: Record<Stage, string> = { collection: 'Сбор карточек', grouping: 'Группировка', voting: 'Голосование', discussion: 'Обсуждение', decisions: 'Решения', closed: 'Завершена' };
 export const stages = Object.keys(stageNames) as Stage[];
