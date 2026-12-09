@@ -24,7 +24,7 @@ export function RoomScreen({ roomId, user, back }: { roomId: string; user: User;
       finally { loading = false; if (rerun && active) { rerun = false; void load(); } }
     };
     refresh.current = () => { void load(); };
-    const socket = io({ withCredentials: true, autoConnect: false });
+    const socket = io({ withCredentials: true, autoConnect: false, transports: ['websocket', 'polling'], tryAllTransports: true });
     socket.on('connect', () => {
       socket.timeout(5000).emit('room:watch', roomId, (err: Error | null, ack: { ok: boolean; message?: string }) => {
         if (!active) return;

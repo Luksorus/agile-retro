@@ -7,6 +7,7 @@ import { io } from 'socket.io-client';
 import { config } from 'dotenv';
 import { performance } from 'node:perf_hooks';
 import { writeFile, mkdir } from 'node:fs/promises';
+import { request as httpRequest } from 'node:http';
 
 config({ path: new URL('../.env', import.meta.url), quiet: true });
 const port = 3101;
@@ -52,6 +53,19 @@ try {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   assert(ready, 'API did not start: ' + logs);
+  async function handshakeStatus(headers) {
+    return new Promise((resolve, reject) => {
+      const req = httpRequest(`http://127.0.0.1:${port}/socket.io/?EIO=4&transport=polling`, { headers }, response => {
+        response.resume(); response.once('end', () => resolve(response.statusCode));
+      });
+      req.setTimeout(5000, () => req.destroy(new Error('Handshake timeout'))); req.on('error', reject); req.end();
+    });
+  }
+  const sameOriginHeaders = { Host: new URL(origin).host, 'Sec-Fetch-Site': 'same-origin' };
+  assert.equal(await handshakeStatus(sameOriginHeaders), 200);
+  assert.equal(await handshakeStatus({ ...sameOriginHeaders, Origin: 'https://other.invalid' }), 403);
+  assert.equal(await handshakeStatus({ Host: new URL(origin).host }), 403);
+  record('browser same-origin polling without Origin; foreign or unproven origin rejected');
   await request('/teams', null, undefined, 401);
   await request('/auth/register', null, { email: 'x@example.test', name: 'X', password: 'Test-only-1234567' }, 403, { Origin: 'https://other.invalid' });
   const host = await register('Ведущий проверки'); const alice = await register('Анна проверки'); const bob = await register('Борис проверки'); const outsider = await register('Вне команды');

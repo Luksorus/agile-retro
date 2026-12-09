@@ -5,6 +5,7 @@ import { AuthService } from './auth.js';
 import { RetroService } from './retro.js';
 import { settings } from './config.js';
 import { uid } from './validation.js';
+import { allowedHandshake } from './domain/origin.js';
 
 @Injectable()
 export class RealtimeService implements OnModuleDestroy {
@@ -14,7 +15,7 @@ export class RealtimeService implements OnModuleDestroy {
     this.server = new Server(http, {
       cors: { origin: settings.origin, credentials: true }, maxHttpBufferSize: 16384,
       pingInterval: 25000, pingTimeout: 20000,
-      allowRequest: (req, callback) => callback(null, req.headers.origin === settings.origin),
+      allowRequest: (req, callback) => callback(null, allowedHandshake(req, settings.origin)),
     });
     this.server.use((socket, next) => {
       this.auth.session(socket.handshake.headers.cookie).then(session => {
