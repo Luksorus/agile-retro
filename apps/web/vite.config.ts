@@ -7,8 +7,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': 'http://127.0.0.1:3001',
-      '/socket.io': { target: 'http://127.0.0.1:3001', ws: true },
+      '/api': process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3001',
+      '/socket.io': { target: process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3001', ws: true },
     },
   },
 });
