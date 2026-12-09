@@ -1,0 +1,15 @@
+{
+  "name": "agile-retro",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "engines": { "node": ">=24 <25" },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w @retro/server\" \"npm run dev -w @retro/web\"",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "node --test apps/server/test/*.test.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": { "concurrently": "^9.2.0", "typescript": "~5.9.3" }
+}
