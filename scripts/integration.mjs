@@ -104,11 +104,14 @@ try {
   assert.equal(dashboardMembers.find(member => member.id === host.id).avatar, avatar);
   assert.equal(dashboardMembers.find(member => member.id === host.id).role, 'facilitator');
   assert.equal(dashboardMembers.find(member => member.id === alice.id).role, 'participant');
-  assert(dashboardMembers.every(member => !('email' in member)));
+  assert.equal(dashboardMembers.find(member => member.id === alice.id).bio, profile.bio);
+  assert.equal(dashboardMembers.find(member => member.id === bob.id).bio, '');
+  assert(dashboardMembers.every(member => Object.keys(member).sort().join(',') === 'avatar,bio,id,name,role'));
   await request(`/teams/${team.id}`, outsider, undefined, 403);
   await request(`/teams/${team.id}/rooms`, alice, { title: 'Denied', templateId: 'mad-sad-glad' }, 403);
   record('accounts, invitation, membership, origin and CSRF');
   const roomId = (await request(`/teams/${team.id}/rooms`, host, { title: 'Проверка цикла', templateId: 'start-stop-continue' }, 201)).value.id;
+  await request(`/rooms/${roomId}`, outsider, undefined, 403);
   const socket = await watch(roomId, bob);
   const change = new Promise(resolve => socket.once('room:changed', resolve));
   const repeated = randomUUID(); const payload = { type: 'add-card', columnId: 'start', text: 'Чек-лист ревью' };
@@ -117,8 +120,10 @@ try {
   assert.deepEqual(Object.keys(event).sort(), ['roomId', 'version']);
   let view = await snapshot(roomId, alice); assert.equal(view.cards.length, 1);
   assert.equal(view.members.find(member => member.id === host.id).avatar, avatar);
+  assert.equal(view.members.find(member => member.id === alice.id).bio, profile.bio);
   const storedMembers = (await db.query('SELECT state FROM rooms WHERE id=$1', [roomId])).rows[0].state.members;
-  assert(storedMembers.every(member => !('avatar' in member)));
+  assert(storedMembers.every(member => !('avatar' in member) && !('bio' in member)));
+  record('teammates can view profile details in dashboard and room; outsiders denied; no email or credentials exposed');
   assert.equal((await snapshot(roomId, host)).cards.length, 0); assert.equal((await snapshot(roomId, bob)).cards.length, 0);
   await command(roomId, bob, { type: 'edit-card', cardId: view.cards[0].id, text: 'Запрещено' }, 403);
   await command(roomId, alice, { type: 'next-stage' }, 403);

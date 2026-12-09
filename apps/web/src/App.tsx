@@ -3,10 +3,11 @@ import { api, setCsrf, navigate, sendCommand } from './api';
 import { AuthScreen } from './AuthScreen';
 import { Brand } from './Brand';
 import { AccountMenu } from './AccountMenu';
+import { MembersDialog } from './MembersDialog';
 import { TeamPicker } from './TeamPicker';
 import { Dashboard } from './Dashboard';
 import { RoomScreen } from './RoomScreen';
-import { Avatar, Dialog, ErrorBox, message } from './components';
+import { Dialog, ErrorBox, message } from './components';
 import type { Session, Team, Dashboard as Data, ActionItem } from './types';
 
 export function App() {
@@ -90,11 +91,11 @@ export function App() {
           : !error && <p role="status" className="subtle">Загружаем команду…</p>}
       </div>}
     </main>
-    {dialog && <Dialog title={dialog === 'team' ? 'Новая команда' : dialog === 'room' ? 'Новая ретроспектива' : dialog === 'members' ? 'Участники команды' : 'Приглашение в команду'} close={close}><ErrorBox error={error} />
+    {dialog === 'members' && data && <MembersDialog members={data.members} currentUserId={session.user.id} close={close} />}
+    {dialog && dialog !== 'members' && <Dialog title={dialog === 'team' ? 'Новая команда' : dialog === 'room' ? 'Новая ретроспектива' : 'Приглашение в команду'} close={close}><ErrorBox error={error} />
       {dialog === 'team' && <form onSubmit={newTeam}><label>Название команды<input autoFocus name="name" required maxLength={100} placeholder="Например, команда Ocean" /></label><p className="form-footnote">Вы станете ведущим команды и сможете создавать встречи и приглашать участников.</p><button disabled={busy} className="button primary full">Создать команду</button></form>}
       {dialog === 'room' && <form onSubmit={newRoom}><label>Название встречи<input autoFocus name="title" required maxLength={120} placeholder="Ретроспектива спринта 1" /></label><label>Формат<select value={template} onChange={event => setTemplate(event.target.value)}><option value="start-stop-continue">Start · Stop · Continue</option><option value="mad-sad-glad">Mad · Sad · Glad</option></select></label><p className="form-footnote">Сначала участники увидят только свои карточки. Вы раскроете их на следующем этапе.</p><button disabled={busy} className="button primary full">Открыть встречу</button></form>}
       {dialog === 'invite' && <><p className="form-footnote">Ссылка действует 7 дней. Поделитесь ею с коллегами: для входа в команду им потребуется аккаунт. Создание новой ссылки отменит предыдущую.</p><label>Ссылка-приглашение<input readOnly value={invite} onFocus={event => event.target.select()} /></label><button className="button primary full" onClick={() => { void navigator.clipboard.writeText(invite).then(() => setCopied(true)).catch(() => setError('Выделите ссылку и скопируйте вручную')); }}>{copied ? 'Ссылка скопирована' : 'Скопировать ссылку'}</button></>}
-      {dialog === 'members' && data && <><p className="form-footnote">{data.team.name} · участников: {data.members.length}</p><div className="member-list">{data.members.map(member => <div className="member-row" key={member.id}><Avatar name={member.name} avatar={member.avatar} /><strong>{member.name}{member.id === session.user.id && <small>Вы</small>}</strong><span className="role-badge">{member.role === 'facilitator' ? 'Ведущий' : 'Участник'}</span></div>)}</div></>}
     </Dialog>}
   </div>;
 }

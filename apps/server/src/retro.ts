@@ -48,7 +48,7 @@ export class RetroService {
     });
   }
   async members(teamId: string, client: PoolClient | Infrastructure['db'] = this.infra.db) {
-    return (await client.query<Member & { avatar: string | null; role: 'facilitator' | 'participant' }>('SELECT u.id,u.name,u.avatar,m.role FROM users u JOIN team_members m ON m.user_id=u.id WHERE m.team_id=$1 ORDER BY u.created_at', [teamId])).rows;
+    return (await client.query<Member & { avatar: string | null; bio: string; role: 'facilitator' | 'participant' }>('SELECT u.id,u.name,u.avatar,u.bio,m.role FROM users u JOIN team_members m ON m.user_id=u.id WHERE m.team_id=$1 ORDER BY u.created_at', [teamId])).rows;
   }
   async dashboard(teamId: string, userId: string) {
     const team = await this.membership(teamId, userId);

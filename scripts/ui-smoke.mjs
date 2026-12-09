@@ -76,15 +76,33 @@ try {
   assert.equal(await host.getByRole('dialog').getByLabel('О себе', { exact: true }).inputValue(), 'Profile editing smoke test');
   await host.getByRole('button', { name: 'Настройки оформления', exact: true }).click();
   await host.getByRole('radio', { name: 'Светлая', exact: true }).check();
+  assert.equal(await host.locator('html').getAttribute('data-theme'), 'light');
+  await host.getByRole('radio', { name: 'Тёмная', exact: true }).check();
   await host.getByRole('button', { name: 'Закрыть окно', exact: true }).click();
   assert.equal(await host.locator('.page-footer').count(), 0);
   await host.locator('.team-picker').getByRole('button', { name: /Создать команду/ }).click();
   await host.getByLabel('Название команды', { exact: true }).fill('Проверка интерфейса');
   await host.getByRole('dialog').getByRole('button', { name: 'Создать команду', exact: true }).click();
   await host.getByRole('heading', { name: 'Есть что обсудить.' }).waitFor();
+  async function checkDarkEmpty() {
+    const backgrounds = await host.locator('.empty').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
+    assert(backgrounds.length > 0);
+    assert(backgrounds.every(color => color === 'rgb(34, 37, 48)'), 'Empty state must use the dark surface color');
+  }
+  await checkDarkEmpty();
+  await host.locator('.sidebar .nav-item').filter({ hasText: 'Решения команды' }).click();
+  await host.getByRole('heading', { name: 'Решения команды', exact: true }).waitFor(); await checkDarkEmpty();
+  await host.locator('.sidebar .nav-item').filter({ hasText: 'Аналитика' }).click();
+  await host.getByRole('heading', { name: 'Пульс команды', exact: true }).waitFor(); await checkDarkEmpty();
+  await host.locator('.sidebar .nav-item').filter({ hasText: 'Ретроспективы' }).click();
+  await host.getByRole('heading', { name: 'Есть что обсудить.' }).waitFor();
   await host.getByLabel('Ваша роль: Ведущий', { exact: true }).waitFor();
   await host.getByRole('button', { name: 'Посмотреть участников команды: 1', exact: true }).click();
   await host.getByRole('dialog').locator('.member-row .avatar img').waitFor();
+  await host.getByRole('button', { name: 'Открыть профиль: Aera UI Host', exact: true }).click();
+  await host.getByRole('dialog').getByText('Profile editing smoke test', { exact: true }).waitFor();
+  await host.getByRole('dialog').locator('.member-profile-avatar img').waitFor();
+  await host.getByRole('button', { name: '← Все участники', exact: true }).click();
   await host.getByRole('button', { name: 'Закрыть окно' }).click();
   await host.getByRole('button', { name: 'Пригласить команду', exact: true }).click();
   const invitation = await host.getByLabel('Ссылка-приглашение').inputValue();
@@ -98,6 +116,9 @@ try {
   await host.getByRole('heading', { name: 'Спринт: проверка интерфейса', exact: true }).waitFor();
   await member.goto(host.url());
   await member.getByRole('heading', { name: 'Спринт: проверка интерфейса', exact: true }).waitFor();
+  await member.getByRole('button', { name: 'Открыть профиль: Aera UI Host', exact: true }).click();
+  await member.getByRole('dialog').getByText('Profile editing smoke test', { exact: true }).waitFor();
+  await member.getByRole('button', { name: 'Закрыть окно', exact: true }).click();
   const first = host.locator('.board-column').nth(0);
   await first.getByRole('textbox').fill('Нужен общий чек-лист ревью'); await first.getByRole('button', { name: '+ Добавить карточку' }).click();
   await host.getByText('Нужен общий чек-лист ревью', { exact: true }).waitFor();

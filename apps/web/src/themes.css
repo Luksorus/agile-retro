@@ -52,7 +52,11 @@
 [data-theme="dark"] .error{background:#422c35;border-color:#885461;color:#ffd3d8}
 [data-theme="dark"] :is(.overdue,.timer-done){color:#f3a5ab}
 [data-theme="dark"] .timer-done{background:#422c35}
-[data-theme="dark"] .empty{border-color:var(--line)}
+[data-theme="dark"] .empty{background:var(--surface);color:var(--text);border-color:var(--line)}
+[data-theme="dark"] .empty :is(h2,h3){color:var(--text)}
+[data-theme="dark"] .empty p{color:var(--muted)}
+[data-theme="dark"] .member-row-button{color:var(--text)}
+[data-theme="dark"] .member-row-button:hover{background:var(--tint)}
 [data-theme="dark"] .password-toggle{color:#bdafd5}
 [data-theme="dark"] .password-toggle:hover{background:var(--tint);color:var(--text)}
 [data-theme="dark"] :is(.avatar-upload .avatar-preview,.mobile-account-button){background:var(--surface);border-color:var(--line);box-shadow:0 0 0 1px #494056}

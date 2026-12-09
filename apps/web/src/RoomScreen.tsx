@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { io } from 'socket.io-client';
 import { api, sendCommand } from './api';
 import { ActionList, Avatar, Dialog, ErrorBox, message } from './components';
+import { MembersDialog } from './MembersDialog';
 import { stageNames, stages, type Room, type User, type Card } from './types';
 
 export function RoomScreen({ roomId, user, back }: { roomId: string; user: User; back: (teamId: string) => void }) {
@@ -11,6 +12,7 @@ export function RoomScreen({ roomId, user, back }: { roomId: string; user: User;
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<string[]>([]);
   const [dialog, setDialog] = useState(''); const [editing, setEditing] = useState<Card | null>(null);
+  const [viewingMember, setViewingMember] = useState<string | null | false>(false);
   const [now, setNow] = useState(Date.now()); const refresh = useRef<() => void>(() => {});
   useEffect(() => {
     let active = true; let loading = false; let rerun = false;
@@ -65,8 +67,9 @@ export function RoomScreen({ roomId, user, back }: { roomId: string; user: User;
   const seconds = room.timerEndsAt ? Math.max(0, Math.ceil((room.timerEndsAt - now) / 1000)) : null;
   const nextStage = stages[stages.indexOf(room.stage) + 1];
   return <div className="room-content">
+    {viewingMember !== false && <MembersDialog members={room.members} currentUserId={user.id} initialMemberId={viewingMember ?? undefined} close={() => setViewingMember(false)} />}
     <button className="text-button back-link" onClick={() => back(room.teamId)}>← Все ретроспективы</button>
-    <div className="room-heading"><div><span className="eyebrow">{room.templateId === 'mad-sad-glad' ? 'MAD · SAD · GLAD' : 'START · STOP · CONTINUE'}</span><h1>{room.title}</h1><p className="lead">Участников: {room.members.length} · <span className="live-dot" /> {connection}</p></div><div className="participant-avatars" aria-label="Участники встречи">{room.members.slice(0, 7).map(member => <Avatar name={member.name} avatar={member.avatar} className={room.online.includes(member.id) ? 'online' : ''} title={member.name + (room.online.includes(member.id) ? ' · недавно в сети' : '')} key={member.id} />)}{room.members.length > 7 && <span className="avatar">+{room.members.length - 7}</span>}</div></div>
+    <div className="room-heading"><div><span className="eyebrow">{room.templateId === 'mad-sad-glad' ? 'MAD · SAD · GLAD' : 'START · STOP · CONTINUE'}</span><h1>{room.title}</h1><p className="lead"><button className="text-button participant-count" onClick={() => setViewingMember(null)}>Участников: {room.members.length}</button> · <span className="live-dot" /> {connection}</p></div><div className="participant-avatars" aria-label="Участники встречи">{room.members.slice(0, 7).map(member => <button className="participant-profile-button" aria-label={`Открыть профиль: ${member.name}`} onClick={() => setViewingMember(member.id)} key={member.id}><Avatar name={member.name} avatar={member.avatar} className={room.online.includes(member.id) ? 'online' : ''} title={member.name + (room.online.includes(member.id) ? ' · недавно в сети' : '')} /></button>)}{room.members.length > 7 && <button className="participant-profile-button" aria-label="Все участники встречи" onClick={() => setViewingMember(null)}><span className="avatar">+{room.members.length - 7}</span></button>}</div></div>
     <div className="stage-track" aria-label="Этапы ретроспективы">{stages.map((stage, index) => <div key={stage} className={room.stage === stage ? 'current' : stages.indexOf(room.stage) > index ? 'passed' : ''}><span>{stages.indexOf(room.stage) > index ? '✓' : index + 1}</span>{stageNames[stage]}</div>)}</div>
     <ErrorBox error={error} />
     <div className="meeting-toolbar"><div className="stage-instruction"><strong>{stageNames[room.stage]}</strong><p>{({ collection: 'Пока видны только ваши карточки. Авторство не показывается команде.', grouping: 'Все карточки раскрыты. Ведущий может объединить связанные идеи в группы.', voting: `Выберите важные карточки. Осталось голосов: ${room.votesRemaining} из ${room.voteLimit}. Итоги пока скрыты.`, discussion: 'Обсудите темы с наибольшим числом голосов и зафиксируйте следующий шаг.', decisions: 'Проверьте решения, ответственных и сроки. Эти задачи останутся с командой.', closed: 'Встреча завершена. Ответственные и ведущий могут обновлять статусы решений.' } as Record<string, string>)[room.stage]}</p></div><div className="button-row">
