@@ -76,4 +76,4 @@ npm.cmd audit
 
 `apps/web` — интерфейс; `apps/server/src/domain` — правила ретроспективы; `apps/server/src` — авторизация, API, БД и real-time; `scripts` — интеграционные проверки; `docs` — контекст, требования и план отчёта. Версии пакетов зафиксированы в package-lock.json; ws закреплён на исправленной версии 8.23.1.
 
-Источник задания: https://github.com/VikZarip/mirea-iptip-diploma-topics/blob/main/diploma-info/topics/agile-retrospectives.md
+
